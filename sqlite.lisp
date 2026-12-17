@@ -143,6 +143,7 @@
             (sqlite-error error-code "Could not prepare an sqlite statement."
                           :db-handle (db object) :sql-text (sql object)))
           (unless (zerop (cffi:mem-ref (cffi:mem-ref p-tail '(:pointer :char)) :uchar))
+            (sqlite-ffi:sqlite3-finalize (cffi:mem-ref p-statement 'sqlite-ffi:p-sqlite3-stmt))
             (sqlite-error nil "SQL string contains more than one SQL statement." :sql-text (sql object)))
           (setf (handle object) (cffi:mem-ref p-statement 'sqlite-ffi:p-sqlite3-stmt)
                 (resultset-columns-count object) (sqlite-ffi:sqlite3-column-count (handle object))

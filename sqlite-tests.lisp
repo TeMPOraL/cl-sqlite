@@ -19,6 +19,12 @@
     (with-open-database (db ":memory:")
       (prepare-statement db "create table users (id integer primary key, user_name text not null, age integer null)"))))
 
+(test test-disconnect-after-multi-statement-error
+  (let ((db (connect ":memory:")))
+    (signals sqlite-error
+      (prepare-statement db "select 1; select 2"))
+    (finishes (disconnect db))))
+
 (defmacro with-inserted-data ((db) &body body)
   `(with-open-database (,db ":memory:")
      (execute-non-query ,db "create table users (id integer primary key, user_name text not null, age integer null)")
